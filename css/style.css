@@ -1395,3 +1395,11 @@ main {
 .hidden {
   display: none;
 }
+
+.img-upload__error {
+  margin: 8px 0;
+  color: #ff6b6b;
+  font-size: 16px;
+  text-transform: none;
+}
+
