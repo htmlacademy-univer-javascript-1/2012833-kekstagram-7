@@ -1,3 +1,5 @@
+import {resetImageEditor} from './image-editor.js';
+
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
 const HASHTAG_PATTERN = /^#[a-zа-яё0-9]{1,19}$/i;
@@ -51,6 +53,7 @@ form.addEventListener('reset', () => {
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
   pristine.reset();
+  resetImageEditor();
 });
 
 [hashtagsInput, commentInput].forEach((input) => {
