@@ -7,6 +7,12 @@ const commentsContainer = bigPicture.querySelector('.social__comments');
 const commentTemplate = commentsContainer.querySelector('.social__comment').cloneNode(true);
 const closeButton = bigPicture.querySelector('.big-picture__cancel');
 
+const COMMENTS_STEP = 5;
+const commentsShown = bigPicture.querySelector('.comments-shown');
+const loader = bigPicture.querySelector('.comments-loader');
+let currentComments = [];
+let shown = 0;
+
 const closeBigPicture = () => {
   bigPicture.classList.add('hidden');
   document.body.classList.remove('modal-open');
@@ -20,7 +26,8 @@ function onDocumentKeydown(evt) {
   }
 }
 
-const renderComments = (comments) => {
+const renderComments = () => {
+  const comments = currentComments.slice(shown, shown + COMMENTS_STEP);
   const fragment = document.createDocumentFragment();
 
   comments.forEach(({avatar, name, message}) => {
@@ -32,7 +39,9 @@ const renderComments = (comments) => {
     fragment.append(comment);
   });
 
-  commentsContainer.innerHTML = '';
+  shown += comments.length;
+  commentsShown.textContent = shown;
+  loader.classList.toggle('hidden', shown === currentComments.length);
   commentsContainer.append(fragment);
 };
 
@@ -42,15 +51,16 @@ const openBigPicture = ({url, description, likes, comments}) => {
   likesCount.textContent = likes;
   commentsCount.textContent = comments.length;
   caption.textContent = description;
-  renderComments(comments);
-
-  bigPicture.querySelector('.social__comment-count').classList.add('hidden');
-  bigPicture.querySelector('.comments-loader').classList.add('hidden');
+  currentComments = comments;
+  shown = 0;
+  commentsContainer.replaceChildren();
+  renderComments();
   bigPicture.classList.remove('hidden');
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);
 };
 
+loader.addEventListener('click', renderComments);
 closeButton.addEventListener('click', closeBigPicture);
 
 export {openBigPicture};

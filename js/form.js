@@ -1,3 +1,5 @@
+import {sendPhoto} from './api.js';
+import {showMessage} from './message.js';
 import {resetImageEditor} from './image-editor.js';
 
 const MAX_HASHTAGS = 5;
@@ -9,6 +11,9 @@ const fileInput = form.querySelector('.img-upload__input');
 const overlay = form.querySelector('.img-upload__overlay');
 const hashtagsInput = form.querySelector('.text__hashtags');
 const commentInput = form.querySelector('.text__description');
+
+const submitButton = form.querySelector('.img-upload__submit');
+let pendingRequest = null;
 
 const pristine = new Pristine(form, {
   classTo: 'img-upload__field-wrapper',
@@ -49,6 +54,11 @@ fileInput.addEventListener('change', () => {
 });
 
 form.addEventListener('reset', () => {
+  if (pendingRequest) {
+    pendingRequest.abort();
+    pendingRequest = null;
+    submitButton.disabled = false;
+  }
   overlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
@@ -64,8 +74,31 @@ form.addEventListener('reset', () => {
   });
 });
 
-form.addEventListener('submit', (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+form.addEventListener('submit', async (evt) => {
+  evt.preventDefault();
+  if (pendingRequest || !pristine.validate()) {
+    return;
+  }
+
+  const controller = new AbortController();
+  pendingRequest = controller;
+  submitButton.disabled = true;
+  try {
+    await sendPhoto(new FormData(form), controller.signal);
+  } catch (error) {
+    if (!controller.signal.aborted) {
+      showMessage('error');
+    }
+    return;
+  } finally {
+    if (pendingRequest === controller) {
+      pendingRequest = null;
+      submitButton.disabled = false;
+    }
+  }
+
+  if (!controller.signal.aborted) {
+    form.reset();
+    showMessage('success');
   }
 });
