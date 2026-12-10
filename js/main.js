@@ -1,5 +1,9 @@
-import {createDescriptionsPhoto} from './data.js';
+import {getPhotos} from './api.js';
 import {renderThumbnails} from './thumbnails.js';
 import './form.js';
 
-renderThumbnails(createDescriptionsPhoto());
+getPhotos()
+  .then(renderThumbnails)
+  .catch(() => {
+    document.querySelector('.pictures__error').classList.remove('hidden');
+  });
